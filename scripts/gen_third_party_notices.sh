@@ -168,4 +168,5 @@ emit() {
   fi
 }
 
-emit
+# Some vendored licence files are CRLF; ship one line ending.
+emit | tr -d '\r'
