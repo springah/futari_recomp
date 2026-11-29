@@ -227,11 +227,14 @@ jobs:
           else
             range="$BEFORE..$AFTER"
           fi
+          # First-parent only: the commits a merged pull request brings in are
+          # the contributor's own and keep their identity; what is checked is
+          # what the maintainer put on the branch, the merge commit included.
           fail=0
           while read -r sha ae ce; do
             [ -n "$sha" ] || continue
             if ! [[ "$ae" =~ $ok_re ]]; then echo "::error::$sha author '$ae' is not a GitHub noreply address"; fail=1; fi
             if ! [[ "$ce" =~ $ok_re ]]; then echo "::error::$sha committer '$ce' is not a GitHub noreply address"; fail=1; fi
-          done <<< "$(git log --format='%H %ae %ce' $range)"
+          done <<< "$(git log --first-parent --format='%H %ae %ce' $range)"
           [ "$fail" -eq 0 ] && echo "identity OK"
           exit $fail
