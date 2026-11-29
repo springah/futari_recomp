@@ -51,7 +51,11 @@ oldest first:
   * **reNut** by masterspike52 (github.com/masterspike52/reNut), the renderer
     itself. reNut has no licence file; masterspike52 granted its reuse for this
     port in [masterspike52/reNut#74](https://github.com/masterspike52/reNut/issues/74)
-    (2026-11-03).
+    (2026-11-03). The NOTICE section of reNut's README states the author's own
+    terms, which this port asks you to respect for the reNut-derived parts:
+    forks are fine "for any reason outside of commercial use", a fork
+    advertised on social media should mention the reNut repository, and
+    launchers may download from GitHub but not re-host the files.
   * **banjo-nx** and **futari-nx** by ChanseyIsTheBest
     (github.com/ChanseyIsTheBest/futari-nx, GPL-3.0): the ReXGlue adaptation
     and this game's Direct3D layout, hook tables and vblank thread.

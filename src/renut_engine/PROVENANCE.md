@@ -8,7 +8,10 @@ This directory is futari_recomp's copy of the **Renut** Direct3D-level renderer,
    for a Banjo-Kazooie: Nuts & Bolts recompilation. The repository carries no LICENSE file; its
    README says anyone is free to fork it, and the author confirmed that for this port in
    github.com/masterspike52/reNut/issues/74 (2026-11-03): "i have no problems with anyone doing
-   such for any reason."
+   such for any reason." The NOTICE section of reNut's README (read 2026-11-29) adds the
+   author's own terms, which apply to the reNut-derived parts here as well: forks are fine "for
+   any reason outside of commercial use"; a fork advertised on social media should mention the
+   reNut repository; launchers may download from GitHub but not re-host the files.
 2. **banjo-nx** (ChanseyIsTheBest): the ReXGlue adaptation (`gpu/banjo_renut_*`, the SDK seam).
 3. **futari-nx** (ChanseyIsTheBest, GPL-3.0): Renut taught Futari's Direct3D layout, hook
    tables and vblank thread (`futari_renut_*`, `futari_d3d_functions.txt`).
