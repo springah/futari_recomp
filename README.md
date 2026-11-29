@@ -1,4 +1,4 @@
-# futari_recomp
+# Mushihimesama Futari ReXGlue Recompilation
 
 Static recompilation of **Mushihimesama Futari** (Xbox 360, 2006/2012) for native
 PC execution, built on the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk).
@@ -324,9 +324,9 @@ On macOS, `mac-build/build_app.sh` turns that build directory into a
 self-contained `Futari-<version>.app` (bundled MoltenVK, ad-hoc signed); its header lists
 the paths it takes. [PORTS.md](PORTS.md) has the per-platform notes.
 
-## Layout
+## Repository layout
 
-```
+```text
 assets/                   # gitignored — your extracted game files
 dlc/                      # gitignored — your DLC packages
 generated/                # gitignored — codegen output (scripts/regen.sh)

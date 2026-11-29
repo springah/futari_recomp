@@ -31,6 +31,39 @@ developer shell so `rc.exe` is found. Build with no `--target`, or with the buil
 preset, so the 8 module DLLs get the same optimisation flags as the exe. The
 `win-arm64-*` presets target `arm64-pc-windows-msvc` and are untested.
 
+## SDK
+
+All builds link the `thirdparty/rexglue-sdk` tree, which is **vendored** — this
+port owns its SDK and takes fixes directly in-tree (see
+[thirdparty/rexglue-sdk/VENDORED.md](thirdparty/rexglue-sdk/VENDORED.md) for
+provenance: fork tag v0.9.3.1 and the documented deviations). Binaries stamp the
+version from the SDK's `REXGLUE_VERSION` file. `-DREXSDK_DIR=<path>` overrides
+the vendored tree with a separate checkout.
+
+The vendored tree descends from springah/rexglue-sdk, a fork of
+[rexglue/rexglue-sdk](https://github.com/rexglue/rexglue-sdk), and carries the
+clang-cl build fixes and the macOS fixes this port depends on; two of the latter
+are written up in [docs/upstream/](docs/upstream/) and have not been offered
+upstream yet. Pointing `REXSDK_DIR` at an upstream checkout will miss them —
+expect the macOS path in particular to fail there.
+
+There is no pin to bump. To take an SDK change, apply it to the tree and commit
+it like any other change; when pulling a batch from the fork or upstream, diff
+against the recorded provenance tag and update `REXGLUE_VERSION` + VENDORED.md.
+
+⚠️ Check what a build directory is pinned to before shipping from it —
+`grep REXSDK_DIR out/build/<dir>/CMakeCache.txt`. A directory configured with an
+explicit `-DREXSDK_DIR` keeps pointing at that checkout, not the vendored tree,
+until it is reconfigured.
+
+**macOS needs Homebrew LLVM.** The SDK's compiler gate rejects AppleClang by both
+ID and version, so the `mac-*` presets point at `/opt/homebrew/opt/llvm/bin/clang++`.
+MoltenVK is `dlopen`ed at runtime rather than vendored — `brew install molten-vk`
+to build and run from a build directory; `mac-build/build_app.sh` bundles a copy
+into the `.app` so the shipped bundle needs no Homebrew.
+
+## Build & stage
+
 **Public Windows zips come from a release-shader tree.** A plain configure
 builds the game's translated shaders into `futari.exe` (from
 `scripts/renut_shader_dump.sh`'s dump of your own game), which is game data. The
@@ -62,37 +95,6 @@ once to get them back). Three things it needs that are easy to miss:
   start the built exe on a test install, press F2 and "Prepare the shaders".
 - **No `futari.exe` running**: the boot checks end every `futari.exe` on the
   machine, so the script refuses to start while one is open.
-
-## SDK
-
-All builds link the `thirdparty/rexglue-sdk` tree, which is **vendored** — this
-port owns its SDK and takes fixes directly in-tree (see
-[thirdparty/rexglue-sdk/VENDORED.md](thirdparty/rexglue-sdk/VENDORED.md) for
-provenance: fork tag v0.9.3.1 and the documented deviations). Binaries stamp the
-version from the SDK's `REXGLUE_VERSION` file. `-DREXSDK_DIR=<path>` overrides
-the vendored tree with a separate checkout.
-
-The vendored tree descends from springah/rexglue-sdk, a fork of
-[rexglue/rexglue-sdk](https://github.com/rexglue/rexglue-sdk), and carries the
-clang-cl build fixes and the macOS fixes this port depends on; two of the latter
-are written up in [docs/upstream/](docs/upstream/) and have not been offered
-upstream yet. Pointing `REXSDK_DIR` at an upstream checkout will miss them —
-expect the macOS path in particular to fail there.
-
-There is no pin to bump. To take an SDK change, apply it to the tree and commit
-it like any other change; when pulling a batch from the fork or upstream, diff
-against the recorded provenance tag and update `REXGLUE_VERSION` + VENDORED.md.
-
-⚠️ Check what a build directory is pinned to before shipping from it —
-`grep REXSDK_DIR out/build/<dir>/CMakeCache.txt`. A directory configured with an
-explicit `-DREXSDK_DIR` keeps pointing at that checkout, not the vendored tree,
-until it is reconfigured.
-
-**macOS needs Homebrew LLVM.** The SDK's compiler gate rejects AppleClang by both
-ID and version, so the `mac-*` presets point at `/opt/homebrew/opt/llvm/bin/clang++`.
-MoltenVK is `dlopen`ed at runtime rather than vendored — `brew install molten-vk`
-to build and run from a build directory; `mac-build/build_app.sh` bundles a copy
-into the `.app` so the shipped bundle needs no Homebrew.
 
 ## Releases
 

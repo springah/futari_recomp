@@ -40,6 +40,12 @@ TO PLAY
   .\assets folder next to it and goes straight to the game. A window opens;
   logs go to logs\futari_NNN.log next to the exe.
 
+REQUIREMENTS
+  - Windows 10/11 x64 with a Direct3D 12 GPU (the default renderer); for
+    Renut, a GPU driver with Vulkan 1.2
+  - Microsoft Visual C++ Redistributable (x64):
+      https://aka.ms/vs/17/release/vc_redist.x64.exe
+
 RENDERER (Renut)
   Two renderers are built in. The default emulates the Xbox 360's GPU
   (Direct3D 12). The other, Renut, draws the game's Direct3D calls directly
@@ -67,12 +73,6 @@ RENDERER (Renut)
 DLC (optional)
   Own any add-on content? Drop the Xbox 360 STFS packages into the dlc\ folder
   and they install automatically on launch. See dlc\README.txt for details.
-
-REQUIREMENTS
-  - Windows 10/11 x64 with a Direct3D 12 GPU (the default renderer); for
-    Renut, a GPU driver with Vulkan 1.2
-  - Microsoft Visual C++ Redistributable (x64):
-      https://aka.ms/vs/17/release/vc_redist.x64.exe
 
 macOS
   The sections above are written for the Windows zip; the macOS bundle works
