@@ -11,6 +11,13 @@ live in the [README](README.md); version history is in [CHANGELOG.md](CHANGELOG.
 | Steam Deck / Linux (x64) | `linux-amd64-release` preset (any x64 Linux, WSL included) — still builds, no longer shipped | ⏹ handed over to [futari-linux](https://github.com/cerroverb/futari-linux) from v1.5.4 ([#6](https://github.com/springah/futari_recomp/issues/6)); last bundle here v1.5.3 |
 | macOS (arm64) | `mac-arm64-release` preset on an Apple Silicon Mac, bundled by `mac-build/build_app.sh` | ✅ v1.5.14 (MoltenVK) · Renut: Vulkan over MoltenVK, opt-in, EXPERIMENTAL (rectangle lists by tessellation; picture verified in Black Label and stage 1, 41-55 fps in heavy scenes; `scripts/build_dxc_mac.sh` builds the DXC the setup screen's shader step needs; see `docs/NOTES_renut_leg6_macos.md`) |
 
+On Linux the Renut renderer links and boots, shown once: tag v1.5.14 built under Ubuntu 26.04
+(`-DFUTARI_RENUT_RENDERER=ON -DFUTARI_RENUT_RELEASE_SHADERS=OFF`), Renut on Vulkan, on a Steam
+Deck. Shaders are built in at compile time from `scripts/renut_shader_dump.sh` and need a system
+DirectXShaderCompiler; the player-side `vulkan_spirv.bin` route is Windows and macOS only. A
+Linux-only link option in `cmake/futari_renut_gpu.cmake` makes plume's copy of volk the one
+linked. Still not a released platform; Linux players are pointed at futari-linux.
+
 Not built from this tree at all: **Nintendo Switch** is
 [futari-nx](https://github.com/ChanseyIsTheBest/futari-nx) by ChanseyIsTheBest,
 and **Linux / Steam Deck** is [futari-linux](https://github.com/cerroverb/futari-linux)

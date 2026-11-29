@@ -284,6 +284,15 @@ Ninja, Python 3 and a recent clang: on macOS that is **Homebrew LLVM**
 (`brew install llvm molten-vk`; the SDK rejects Apple's clang), on Linux the
 distribution's clang 20+ plus the Vulkan headers and loader.
 
+What has been shown to work on Linux, and nothing more: the tag v1.5.14, built under
+Ubuntu 26.04 with `-DFUTARI_RENUT_RENDERER=ON -DFUTARI_RENUT_RELEASE_SHADERS=OFF` and run
+on a Steam Deck, with Renut on Vulkan. The shaders are built into the executable at
+compile time from `scripts/renut_shader_dump.sh`'s dump of your own game, which needs a
+system DirectXShaderCompiler; the player-side `vulkan_spirv.bin` route is Windows and
+macOS only. The Renut link step carries a Linux-only fix in `cmake/futari_renut_gpu.cmake`
+(plume's copy of volk, not the SDK's). This is not a released platform: players still
+want [futari-linux](https://github.com/cerroverb/futari-linux).
+
 ```sh
 # 2. Build the ReXGlue CLI with the SDK's own configure preset for your platform
 #    (mac-arm64 or linux-amd64). Name the compiler: the preset says a bare

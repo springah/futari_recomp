@@ -307,3 +307,13 @@ if(FUTARI_RENUT_CORE_HOOKS)
     endif()
     unset(_futari_core_hooks)
 endif()
+
+# Linux only: plume compiles its own copy of volk (plume_vulkan.cpp defines every vk* pointer and volkInitialize), and
+# the SDK's libvolk.a reaches the executable too, through rex::runtime. The SDK's archive comes first on the link line
+# (it is pulled for the executable's own vk* references), and plume_vulkan.o then collides with it: 667 "multiple
+# definition of volkInitialize / vkCreateInstance ..." errors. Put plume's archive on the link line ahead of it, with
+# volkInitialize forced undefined so plume's volk member is pulled at once: the executable then holds plume's volk and
+# the SDK's volk.c.o is never pulled. The guard leaves Windows and macOS untouched.
+if(UNIX AND NOT APPLE)
+    target_link_options(futari PRIVATE "LINKER:-u,volkInitialize" "$<TARGET_FILE:plume>")
+endif()
