@@ -377,6 +377,12 @@ FileMappingHandle CreateFileMappingHandle(const std::filesystem::path& path, siz
     shm_unlink(full_path.c_str());
     return kFileMappingHandleInvalid;
   }
+  // Drop the name now; the descriptor keeps the object alive and every view
+  // is mapped from the descriptor. Left to CloseFileMappingHandle, the name
+  // outlived the process, because every exit path ends in std::_Exit: each
+  // run left its guest memory behind in /dev/shm until a reboot, and a
+  // couple of dozen runs filled it (the next start then died with SIGBUS).
+  shm_unlink(full_path.c_str());
   return static_cast<FileMappingHandle>(ret);
 #endif
 }

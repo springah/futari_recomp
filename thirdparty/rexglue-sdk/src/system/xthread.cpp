@@ -439,10 +439,21 @@ X_STATUS XThread::Create() {
     // Set thread ID override. This is used by logging.
     rex::thread::set_current_thread_id(handle());
 
-    // Set name immediately, if we have one.
-    thread_->set_name(thread_name_);
+    // Set name immediately, if we have one. Under thread_lock_: the creator
+    // (the default name below) and the guest (SetThreadName on a thread it
+    // has just created) rename this thread through XThread::set_name while
+    // it starts. Unlocked, two of them assign the host thread's name string
+    // at once and one frees a buffer the other already freed ("pointer being
+    // freed was not allocated" a few seconds into boot, about one start in
+    // ten on macOS).
+    std::string initial_name;
+    {
+      std::lock_guard<std::mutex> lock(thread_lock_);
+      thread_->set_name(thread_name_);
+      initial_name = thread_name_;
+    }
 
-    PROFILE_THREAD_ENTER(thread_name_.c_str());
+    PROFILE_THREAD_ENTER(initial_name.c_str());
     PROFILE_THREAD_CREATED();
 
     // Execute user code.
@@ -1397,10 +1408,15 @@ object_ref<XThread> XThread::Restore(KernelState* kernel_state, stream::ByteStre
       rex::thread::set_current_thread_id(thread->handle());
       runtime::ThreadState::Bind(thread->thread_state_.get());
 
-      // Set name immediately, if we have one.
-      thread->thread_->set_name(thread->name());
+      // Set name immediately, if we have one (locked: see XThread::Create).
+      std::string initial_name;
+      {
+        std::lock_guard<std::mutex> lock(thread->thread_lock_);
+        thread->thread_->set_name(thread->thread_name_);
+        initial_name = thread->thread_name_;
+      }
 
-      PROFILE_THREAD_ENTER(thread->name().c_str());
+      PROFILE_THREAD_ENTER(initial_name.c_str());
 
       current_xthread_tls_ = thread;
 
