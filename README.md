@@ -288,8 +288,8 @@ distribution's clang 20+ plus the Vulkan headers and loader.
 # 2. Build the ReXGlue CLI with the SDK's own configure preset for your platform
 #    (mac-arm64 or linux-amd64). Name the compiler: the preset says a bare
 #    `clang++`, which on macOS is Apple's, and the SDK refuses that. The CLI
-#    lands in thirdparty/rexglue-sdk/out/<platform>/Release/, where regen.sh
-#    looks for it. (Configured once with the wrong compiler? Delete
+#    lands in thirdparty/rexglue-sdk/out/<platform>/ (on Linux directly there,
+#    on macOS in its Release/ subfolder); regen.sh looks in both. (Configured once with the wrong compiler? Delete
 #    thirdparty/rexglue-sdk/out/build/<platform> before trying again.)
 cmake --preset mac-arm64 -S thirdparty/rexglue-sdk   -DCMAKE_C_COMPILER=/opt/homebrew/opt/llvm/bin/clang   -DCMAKE_CXX_COMPILER=/opt/homebrew/opt/llvm/bin/clang++   # Linux: your clang/clang++
 cmake --build thirdparty/rexglue-sdk/out/build/mac-arm64 --config Release --target rexglue
