@@ -15,6 +15,7 @@
  *             DLLs, and the new one is moved in. A failure part-way puts every file back. The rest of the folder is
  *             left alone.
  *   Relaunch  starts the new exe; the caller then quits.
+ *   RunPrompt the whole of the above as plain Windows message boxes, for a port with no window of its own.
  *   CleanUp   at the next start: removes the .old files the update listed (_update_old.txt) and the work folder.
  *
  * Downloads are accepted only from https://github.com/<owner>/<repo>/releases/download/. A release without a
@@ -40,6 +41,7 @@ struct Config {
   std::string owner;              // "springah"
   std::string repo;               // "asura_recomp"
   std::string product;            // User-Agent name, e.g. "asura_recomp"
+  std::string title;              // message box caption for RunPrompt, e.g. "Zuma"; empty: `product`
   std::string current_version;    // this build, e.g. "0.4.2"
   std::string asset_prefix;       // the bundle is <asset_prefix><tag>.zip, e.g. "AsurasWrath-PC-"
   std::string exe_name;           // "asura.exe"
@@ -83,6 +85,11 @@ std::future<InstallResult> DownloadAndInstall(const Config& config, const Releas
 
 // Starts <exe_dir>\<exe_name>. The caller quits right after a true.
 bool Relaunch(const Config& config, const std::filesystem::path& exe_dir);
+
+// For a port without a window of its own: check, ask, download, install and offer to start the new program, each
+// step a plain Windows message box. Blocks until the player has answered the last one (the download shows nothing
+// while it runs; the box before it says so). True when the new program was started: the caller quits either way.
+bool RunPrompt(const Config& config, const std::filesystem::path& exe_dir);
 
 // Removes what an earlier update left behind (the listed .old files, the work folder). Cheap; call once at start-up.
 void CleanUp(const Config& config, const std::filesystem::path& exe_dir);

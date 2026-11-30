@@ -753,6 +753,59 @@ bool Relaunch(const Config& config, const std::filesystem::path& exe_dir) {
 #endif
 }
 
+bool RunPrompt(const Config& config, const std::filesystem::path& exe_dir) {
+#ifdef _WIN32
+  const std::wstring caption = Widen(config.title.empty() ? config.product : config.title) + L" - update";
+  const auto box = [&caption](const std::string& text, UINT type) {
+    return MessageBoxW(nullptr, Widen(text).c_str(), caption.c_str(), type | MB_SETFOREGROUND);
+  };
+  const Release release = RunCheck(config);
+  if (release.status == Release::Status::kError) {
+    box(release.message, MB_OK | MB_ICONWARNING);
+    return false;
+  }
+  if (release.status == Release::Status::kUpToDate) {
+    box(release.message, MB_OK | MB_ICONINFORMATION);
+    return false;
+  }
+  if (release.zip_url.empty() || release.sha_url.empty()) {
+    if (box(release.message + ".\n\nThat release has no download this program can install by itself. Open its page "
+                              "in the browser?",
+            MB_YESNO | MB_ICONINFORMATION) == IDYES) {
+      OpenInBrowser(config, release.page_url);
+    }
+    return false;
+  }
+  std::string kept;
+  for (const std::string& keep : config.keep) {
+    kept += (kept.empty() ? "" : ", ") + keep;
+  }
+  if (box(release.message + ".\n\nDownload and install it now? This replaces the program files next to " +
+              config.exe_name + ". Your game files, saved games" + (kept.empty() ? "" : " and " + kept) +
+              " are not touched.\n\nNothing is shown while it downloads; a message follows when it is done.",
+          MB_YESNO | MB_ICONQUESTION) != IDYES) {
+    return false;
+  }
+  const InstallResult result = RunInstall(config, release, exe_dir, nullptr);
+  if (!result.ok) {
+    box(result.message, MB_OK | MB_ICONWARNING);
+    return false;
+  }
+  if (box("Updated to " + release.tag + ".\n\nStart it now?", MB_YESNO | MB_ICONINFORMATION) != IDYES) {
+    return false;
+  }
+  if (!Relaunch(config, exe_dir)) {
+    box("The new program could not be started; start it yourself.", MB_OK | MB_ICONWARNING);
+    return false;
+  }
+  return true;
+#else
+  (void)config;
+  (void)exe_dir;
+  return false;
+#endif
+}
+
 void CleanUp(const Config& config, const std::filesystem::path& exe_dir) {
   if (config.exe_name.empty()) {
     return;
