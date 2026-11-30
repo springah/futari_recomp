@@ -62,6 +62,12 @@ that pressed the button.
 - **Update check** (2026-11-04): Settings -> "Check for updates", one GET of
   `api.github.com/repos/springah/futari_recomp/releases/latest` on a thread, User-Agent `futari_recomp/<version>`
   only; WinHTTP / system libcurl. Never automatic.
+- **Download and install, Windows** (2026-11-30): the same button goes through `src/update/self_update.{h,cpp}`
+  (namespace `recomp::update`, shared with the sibling ports, identical copies). It reads the release list, takes
+  `Mushihimesama-Futari-PC-<tag>.zip` + `.sha256`, verifies, unpacks with `tar.exe`, moves each replaced file aside
+  as `<name>.old` (listed in `_update_old.txt`, removed by `CleanUp` at the next start) and undoes everything on a
+  failure. `futari.ini` is kept. `--futari_update` opens Settings and checks at once. Test without a network:
+  `RECOMP_UPDATE_TEST_URL=http://127.0.0.1:<port>` (loopback only). macOS still uses `update_check.*`.
 - **Shader package stamp** (2026-11-04): `vulkan_spirv.stamp` beside the package (`build=futari X; rexglue Y;
   xenosrecomp <12 hex of the translator sources>`, `package_bytes=N`). Different build or no stamp (make_shaders.py,
   pre-stamp packages) = stale: WARN at every start, the Settings line, and the setup flow redoes it by itself.

@@ -59,6 +59,9 @@ REXCVAR_DEFINE_STRING(futari_setup_source, "", "Futari",
 REXCVAR_DEFINE_BOOL(futari_setup_settings, false, "Futari",
                     "With futari_setup: open on the settings page instead of the setup page")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+REXCVAR_DEFINE_BOOL(futari_update, false, "Futari",
+                    "Open the settings page at start and check for a newer release at once (Windows)")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 // Dev aid (src/dev/input_script.h): a scripted SDL3 virtual gamepad, "ms:button[:hold_ms],...", e.g.
 //   --futari_input_script=3000:start,6000:a,8000:a
 REXCVAR_DEFINE_STRING(futari_input_script, "", "Futari",
@@ -977,6 +980,19 @@ class FutariApp : public rex::ReXApp {
 
   // What the launcher needs to know about this install. game_data_root_ is empty before the paths are final
   // (OnFinalizePaths passes the pending root in explicitly).
+  // "Check for updates" on Windows (src/update/self_update.h): this port's repository and bundle.
+  static recomp::update::Config UpdateConfig() {
+    recomp::update::Config update;
+    update.owner = "springah";
+    update.repo = "futari_recomp";
+    update.product = "futari_recomp";
+    update.current_version = FUTARI_VERSION_STRING;
+    update.asset_prefix = "Mushihimesama-Futari-PC-";
+    update.exe_name = "futari.exe";
+    update.keep = {"futari.ini"};
+    return update;
+  }
+
   futari::launcher::LauncherDialog::Env MakeLauncherEnv(std::filesystem::path assets_dir = {}) {
     futari::launcher::LauncherDialog::Env env;
     env.exe_dir = rex::filesystem::GetExecutableFolder();
@@ -989,6 +1005,7 @@ class FutariApp : public rex::ReXApp {
                                         : assets_dir;
     env.dlc_dir = env.exe_dir / "dlc";
     env.version = FUTARI_VERSION_STRING;
+    env.update = UpdateConfig();
     env.native_window = window() ? window()->GetNativeWindowHandle() : nullptr;
 #if FUTARI_RENUT_RENDERER && FUTARI_RENUT_TRANSLATOR
     env.renut_available = true;
@@ -1023,11 +1040,14 @@ class FutariApp : public rex::ReXApp {
         REXLOG_INFO("Renut shaders: {}", detail);
       }
     }
+    // What an in-place update left behind (the replaced files, moved aside) goes at the next start.
+    recomp::update::CleanUp(UpdateConfig(), rex::filesystem::GetExecutableFolder());
     const std::string auto_source = REXCVAR_GET(futari_setup_source);
     // GameInPlace, not a bare test for default.xex: an extraction that was cancelled or failed leaves default.xex
     // behind, and must come back here instead of being played from.
     const bool have_game = futari::launcher::GameInPlace(defaults.game_data_root);
-    if (have_game && !REXCVAR_GET(futari_setup) && auto_source.empty()) {
+    const bool update_asked = REXCVAR_GET(futari_update);
+    if (have_game && !REXCVAR_GET(futari_setup) && !update_asked && auto_source.empty()) {
       return defaults;
     }
     auto* drawer = imgui_drawer();
@@ -1043,6 +1063,7 @@ class FutariApp : public rex::ReXApp {
                                 rex::path_to_utf8(defaults.game_data_root));
     auto env = MakeLauncherEnv(defaults.game_data_root);
     env.auto_source = rex::to_path(auto_source);
+    env.open_update = update_asked;
     const auto opened = std::chrono::steady_clock::now();
     env.on_play = [this, resume = std::move(resume), paths = defaults, opened](bool fresh_process) {
       // After an extraction from a console install the game starts in a new process: constructing the runtime in
@@ -1072,7 +1093,7 @@ class FutariApp : public rex::ReXApp {
       });
     };
     new futari::launcher::LauncherDialog(drawer, std::move(env),
-                                         REXCVAR_GET(futari_setup_settings)
+                                         REXCVAR_GET(futari_setup_settings) || update_asked
                                              ? futari::launcher::LauncherDialog::Mode::kSettings
                                              : futari::launcher::LauncherDialog::Mode::kSetup);
     return std::nullopt;

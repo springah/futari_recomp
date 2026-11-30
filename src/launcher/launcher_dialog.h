@@ -29,6 +29,7 @@ struct ImFont;
 #include "launcher/game_source.h"
 #include "launcher/shader_pipeline.h"
 #include "launcher/update_check.h"
+#include "update/self_update.h"
 
 namespace futari::launcher {
 
@@ -43,6 +44,8 @@ class LauncherDialog final : public rex::ui::ImGuiDialog {
     std::filesystem::path dlc_dir;     // dlc/ beside the exe
     std::filesystem::path user_data_dir;  // --user_data_root as given (empty: the SDK default), for the children
     std::string version;               // "1.5.5"
+    recomp::update::Config update;     // Windows: which repository and bundle "Check for updates" asks about
+    bool open_update = false;          // --futari_update: check at once and put the focus on the answer's button
     void* native_window = nullptr;     // for the file dialogs' parent
     bool renut_available = false;      // the build carries the Renut renderer and its translator
     std::string renderer_fallback;     // non-empty: Renut was asked for but the default renderer runs this session (why)
@@ -158,6 +161,16 @@ class LauncherDialog final : public rex::ui::ImGuiDialog {
   std::future<UpdateResult> update_future_;
   UpdateResult update_result_;
   bool update_answered_ = false;
+  // Windows: the same button through src/update/self_update.h, which can also download and install the release.
+  void DrawSelfUpdate();
+  std::future<recomp::update::Release> self_check_;
+  recomp::update::Release self_release_;
+  bool self_answered_ = false;
+  std::future<recomp::update::InstallResult> self_install_;
+  std::shared_ptr<recomp::update::Progress> self_progress_;
+  recomp::update::InstallResult self_result_;
+  bool self_installed_ = false;
+  bool self_focus_ = false;  // the answer changed: focus its first button once (FocusHere is the page's)
 
   static inline LauncherDialog* instance_ = nullptr;
 };

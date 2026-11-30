@@ -12,6 +12,8 @@
 #include <exception>
 #include <fstream>
 #include <iterator>
+#include <memory>
+#include <mutex>
 #include <sstream>
 #include <system_error>
 
@@ -599,7 +601,139 @@ void LauncherDialog::DrawSettings() {
   }
 }
 
+void LauncherDialog::DrawSelfUpdate() {
+  using Status = recomp::update::Release::Status;
+  const auto ready = [](auto& future) {
+    return future.valid() && future.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
+  };
+  const auto focus = [this] {
+    if (self_focus_) {
+      self_focus_ = false;
+      ImGui::SetKeyboardFocusHere();
+    }
+  };
+  const auto start_check = [this] {
+    self_answered_ = false;
+    self_installed_ = false;
+    self_check_ = recomp::update::Check(env_.update);  // the only network request the port makes, and only here
+  };
+  if (env_.open_update) {
+    env_.open_update = false;
+    start_check();
+  }
+  if (ready(self_check_)) {
+    self_release_ = self_check_.get();
+    self_answered_ = true;
+    self_focus_ = true;
+    REXLOG_INFO("Launcher: update check: {}", self_release_.message);
+  }
+  if (ready(self_install_)) {
+    self_result_ = self_install_.get();
+    self_installed_ = true;
+    self_focus_ = true;
+    self_progress_.reset();
+    REXLOG_INFO("Launcher: update install: {}", self_result_.message);
+  }
+  const bool checking = self_check_.valid();
+  const bool installing = self_install_.valid();
+  ImGui::BeginDisabled(checking || installing);
+  if (ImGui::Button(checking ? "Checking..." : "Check for updates")) {
+    start_check();
+  }
+  ImGui::EndDisabled();
+  if (installing) {
+    std::string stage;
+    {
+      std::lock_guard<std::mutex> lock(self_progress_->mutex);
+      stage = self_progress_->stage;
+    }
+    const double done = double(self_progress_->done.load()) / (1024.0 * 1024.0);
+    const double total = double(self_progress_->total.load()) / (1024.0 * 1024.0);
+    ImGui::SameLine();
+    if (stage == "Downloading" && total > 0.0) {
+      ImGui::Text("Downloading %s: %.1f of %.1f MB", self_release_.tag.c_str(), done, total);
+    } else {
+      ImGui::Text("%s %s...", stage.c_str(), self_release_.tag.c_str());
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Cancel")) {
+      self_progress_->cancel.store(true);
+    }
+  } else if (self_installed_) {
+    ImGui::PushStyleColor(ImGuiCol_Text,
+                          self_result_.ok ? ImVec4(0.6f, 1.0f, 0.6f, 1.0f) : ImVec4(1.0f, 0.75f, 0.45f, 1.0f));
+    WrappedText(self_result_.message);
+    ImGui::PopStyleColor();
+    if (self_result_.ok) {
+      focus();
+      if (ImGui::Button("Restart now")) {
+        AfterRelease([this] {
+          if (recomp::update::Relaunch(env_.update, env_.exe_dir)) {
+            REXLOG_INFO("Launcher: the updated program was started; closing this one");
+            if (env_.on_quit) {
+              env_.on_quit();
+            }
+          } else {
+            self_result_.ok = false;
+            self_result_.message = "The new program could not be started; close this one and start it yourself.";
+          }
+        });
+      }
+    }
+  } else if (self_answered_) {
+    switch (self_release_.status) {
+      case Status::kNewer: {
+        ImGui::SameLine();
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.6f, 1.0f, 0.6f, 1.0f));
+        ImGui::TextUnformatted(self_release_.message.c_str());
+        ImGui::PopStyleColor();
+        if (!self_release_.zip_url.empty() && !self_release_.sha_url.empty()) {
+          WrappedText("Download and install replaces the program files next to " + env_.update.exe_name +
+                      " (the exe, its DLLs, the scripts and text files). Your game files, saved games and "
+                      "futari.ini are not touched.");
+          focus();
+          if (ImGui::Button("Download and install")) {
+            AfterRelease([this] {
+              self_progress_ = std::make_shared<recomp::update::Progress>();
+              self_install_ =
+                  recomp::update::DownloadAndInstall(env_.update, self_release_, env_.exe_dir, self_progress_);
+            });
+          }
+          ImGui::SameLine();
+        } else {
+          focus();
+        }
+        if (ImGui::Button("Open the release page")) {
+          if (!recomp::update::OpenInBrowser(env_.update, self_release_.page_url)) {
+            self_release_.message = "Could not open a browser: " + self_release_.page_url;
+            self_release_.status = Status::kError;
+          }
+        }
+        break;
+      }
+      case Status::kUpToDate:
+        ImGui::SameLine();
+        ImGui::TextUnformatted(self_release_.message.c_str());
+        break;
+      case Status::kError:
+        ImGui::SameLine();
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.75f, 0.45f, 1.0f));
+        WrappedText(self_release_.message);
+        ImGui::PopStyleColor();
+        break;
+    }
+  } else if (!checking) {
+    ImGui::SameLine();
+    ImGui::TextDisabled("asks github.com for the newest release; nothing else is sent");
+  }
+}
+
 void LauncherDialog::DrawUpdateCheck() {
+#ifdef _WIN32
+  // Windows: the shared updater, which can also install. Other platforms keep the check below.
+  DrawSelfUpdate();
+  return;
+#else
   const bool pending = update_future_.valid();
   if (pending && update_future_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
     update_result_ = update_future_.get();
@@ -640,6 +774,7 @@ void LauncherDialog::DrawUpdateCheck() {
     ImGui::SameLine();
     ImGui::TextDisabled("asks github.com for the latest release; nothing else is sent");
   }
+#endif
 }
 
 void LauncherDialog::UseSource(const std::filesystem::path& source) {

@@ -4,6 +4,22 @@ Versions are per-repo; each release is a tag with a GitHub Release, and from
 v1.5.3 on the per-OS zips are attached to it (earlier zips went to a private
 download share). Ports can sit on different versions — see [PORTS.md](PORTS.md).
 
+## Unreleased
+
+- **Windows: "Check for updates" can now download and install the release.** When a newer release is found, the
+  Settings page offers "Download and install": it downloads the Windows zip and its `.sha256` from the release,
+  checks the SHA-256, and replaces the program files next to `futari.exe` (the exe, its DLLs, the scripts and text
+  files). Files in use are moved aside as `<name>.old` and removed at the next start; if any file cannot be
+  replaced, everything goes back and nothing is changed. `futari.ini`, the game files and the saved games are not
+  touched. "Restart now" starts the new version. Still never automatic: nothing is asked of the network unless the
+  button is pressed. `futari.exe --futari_update` opens the Settings page and checks at once. After an update the
+  Renut shaders need redoing as before (F2, "Redo the shaders").
+- The code is `src/update/self_update.*`, shared with the sibling ports (it names no game). macOS keeps the plain
+  check and "Open the release page" (`src/launcher/update_check.*`), unchanged.
+- Tested on Windows against a local server only (check, 107 MB download, install with the DLLs loaded, restart,
+  clean-up). Not tested: a download from GitHub itself, the buttons with a pad or the keyboard (the mouse was
+  used), an update started from the F2 screen over a running game. The macOS build was not rebuilt.
+
 ## v1.5.14 — 2026-11-29 (Windows, macOS)
 
 Two fixes in the runtime underneath the game, found in the sibling Daytona

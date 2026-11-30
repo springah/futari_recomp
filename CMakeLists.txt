@@ -75,6 +75,8 @@ set(FUTARI_SOURCES
     src/launcher/launcher_dialog.cpp
     src/launcher/file_picker.cpp
     src/launcher/update_check.cpp
+    # Shared between the recomp ports (names no game): check for a newer release, download it, put it in place.
+    src/update/self_update.cpp
     # Dev aid (2026-11-04): futari_input_script, a scripted virtual gamepad for renderer gates.
     src/dev/input_script.cpp
     # Dev aid: futari_dev_input_record / futari_dev_input_replay, recorded input for the capture runs.
@@ -151,8 +153,9 @@ target_compile_definitions(futari PRIVATE FUTARI_SHADER_TRANSLATOR_HASH="${_futa
 target_include_directories(futari PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 if(WIN32)
     # The launcher's file dialogs (IFileOpenDialog) and its child processes.
-    # The update check (WinHTTP) and opening the release page (ShellExecuteW).
-    target_link_libraries(futari PRIVATE ole32 uuid winhttp shell32)
+    # The update check and download (WinHTTP), the download's SHA-256 (BCrypt), opening the release page
+    # (ShellExecuteW).
+    target_link_libraries(futari PRIVATE ole32 uuid winhttp bcrypt shell32)
 elseif(APPLE)
     # The launcher's NSOpenPanel (src/launcher/file_picker_mac.mm) and its file-type filter (UTType), and the update
     # check's HTTP client: the system libcurl (/usr/lib/libcurl.4.dylib, on every Mac).
