@@ -9,11 +9,11 @@ PC execution, built on the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk)
 > exceptions are named in [NOTICE.md](NOTICE.md): a title screenshot and the
 > application icon, both game-derived and both kept for identification only.
 
-> ⚠️ **Built with heavy use of AI.** Code, tooling, and docs in this repo were
+> **Built with heavy use of AI.** Code, tooling, and docs in this repo were
 > written largely with LLM assistance. Hobby project — verify before relying on
 > it, expect rough edges, no warranty.
 
-> 📣 **Looking for a new maintainer.** This port is a hobby, and I would like
+> **Looking for a new maintainer.** This port is a hobby, and I would like
 > to hand the Windows and macOS work on to someone who wants to carry it. The
 > port is in working order (v1.5.14 on both), and the build and release steps
 > are written down in [PORTS.md](PORTS.md). If you would like to take it over,
@@ -170,7 +170,7 @@ They install themselves on first launch
 (`DLC: InstallContent(...) -> 0x00000000` in the log). No `dlc/` folder just
 means no extra content — the game runs fine without it.
 
-📖 **[docs/DUMPING.md](docs/DUMPING.md)** walks through getting both off your own
+**[docs/DUMPING.md](docs/DUMPING.md)** walks through getting both off your own
 console, and lists checksums to verify the result.
 
 ## Build

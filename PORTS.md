@@ -7,9 +7,9 @@ live in the [README](README.md); version history is in [CHANGELOG.md](CHANGELOG.
 
 | OS | Build | Status |
 |----|-------|--------|
-| Windows (x64) | `win-amd64-release` preset (clang-cl), or `build.ps1` → `out/build/win-amd64-release` | ✅ v1.5.14 (SDK v0.9.3.1): setup and settings screens in the exe, opt-in Renut renderer (Vulkan 1.2). The public zip comes from a tree configured with `-DFUTARI_RENUT_RELEASE_SHADERS=ON` and is staged by `scripts/stage_win_zip.sh` |
-| Steam Deck / Linux (x64) | `linux-amd64-release` preset (any x64 Linux, WSL included) — still builds, no longer shipped | ⏹ handed over to [futari-linux](https://github.com/cerroverb/futari-linux) from v1.5.4 ([#6](https://github.com/springah/futari_recomp/issues/6)); last bundle here v1.5.3 |
-| macOS (arm64) | `mac-arm64-release` preset on an Apple Silicon Mac, bundled by `mac-build/build_app.sh` | ✅ v1.5.14 (MoltenVK) · Renut: Vulkan over MoltenVK, opt-in, EXPERIMENTAL (rectangle lists by tessellation; picture verified in Black Label and stage 1, 41-55 fps in heavy scenes; `scripts/build_dxc_mac.sh` builds the DXC the setup screen's shader step needs; see `docs/NOTES_renut_leg6_macos.md`) |
+| Windows (x64) | `win-amd64-release` preset (clang-cl), or `build.ps1` → `out/build/win-amd64-release` | Done: v1.5.14 (SDK v0.9.3.1): setup and settings screens in the exe, opt-in Renut renderer (Vulkan 1.2). The public zip comes from a tree configured with `-DFUTARI_RENUT_RELEASE_SHADERS=ON` and is staged by `scripts/stage_win_zip.sh` |
+| Steam Deck / Linux (x64) | `linux-amd64-release` preset (any x64 Linux, WSL included) — still builds, no longer shipped | Stopped: handed over to [futari-linux](https://github.com/cerroverb/futari-linux) from v1.5.4 ([#6](https://github.com/springah/futari_recomp/issues/6)); last bundle here v1.5.3 |
+| macOS (arm64) | `mac-arm64-release` preset on an Apple Silicon Mac, bundled by `mac-build/build_app.sh` | Done: v1.5.14 (MoltenVK) · Renut: Vulkan over MoltenVK, opt-in, EXPERIMENTAL (rectangle lists by tessellation; picture verified in Black Label and stage 1, 41-55 fps in heavy scenes; `scripts/build_dxc_mac.sh` builds the DXC the setup screen's shader step needs; see `docs/NOTES_renut_leg6_macos.md`) |
 
 On Linux the Renut renderer links and boots, shown once: tag v1.5.14 built under Ubuntu 26.04
 (`-DFUTARI_RENUT_RENDERER=ON -DFUTARI_RENUT_RELEASE_SHADERS=OFF`), Renut on Vulkan, on a Steam
@@ -51,7 +51,7 @@ There is no pin to bump. To take an SDK change, apply it to the tree and commit
 it like any other change; when pulling a batch from the fork or upstream, diff
 against the recorded provenance tag and update `REXGLUE_VERSION` + VENDORED.md.
 
-⚠️ Check what a build directory is pinned to before shipping from it —
+Warning: Check what a build directory is pinned to before shipping from it —
 `grep REXSDK_DIR out/build/<dir>/CMakeCache.txt`. A directory configured with an
 explicit `-DREXSDK_DIR` keeps pointing at that checkout, not the vendored tree,
 until it is reconfigured.
@@ -151,7 +151,7 @@ Packaging rules — each one is here because it broke once:
    are game data, and only a `-DFUTARI_RENUT_RELEASE_SHADERS=ON` exe may ship.
    Grep the staged tree for `.xex` and `.bin` before zipping.
 
-   ⚠️ Note what "no game data" does and does not mean: the exe and the 8 module
+   Warning: Note what "no game data" does and does not mean: the exe and the 8 module
    DLLs *are* the game's own program code, recompiled. That is unavoidable in a
    binary port, and it is why `RUN.txt` and the README say the bundles are for
    owners only — do not describe a bundle as containing no game content. Rule 2
