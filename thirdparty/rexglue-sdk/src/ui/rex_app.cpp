@@ -516,6 +516,10 @@ void ReXApp::LaunchModule() {
     }
 
     OnPostLaunchModule(main_thread.get());
+    // Start-up is over: every setting made so far (config, command line, the
+    // app's hooks) is in effect. From here on a requires-restart cvar that is
+    // changed counts as "needs a restart" in the settings overlay.
+    rex::cvar::ClearPendingRestartFlags();
     main_thread->Resume();
 
     module_thread_ = std::thread([this, main_thread = std::move(main_thread)]() mutable {

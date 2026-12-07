@@ -284,8 +284,23 @@ TEST_CASE("cvar lifecycle enforcement", "[cvar]") {
 }
 
 TEST_CASE("cvar restart tracking", "[cvar]") {
-  // Clear any existing pending flags
+  // The baseline: the flag is off and nothing is pending. (Pending means "not
+  // the value the program started with", so each section starts from the same
+  // value whatever ran before it.)
+  REQUIRE(rex::cvar::SetFlagByName("test_restart_flag", "false"));
   rex::cvar::ClearPendingRestartFlags();
+
+  SECTION("Setting a flag to the value it already has is not a change") {
+    REQUIRE(rex::cvar::SetFlagByName("test_restart_flag", "false"));
+    CHECK(rex::cvar::GetPendingRestartFlags().empty());
+  }
+
+  SECTION("A flag put back to its starting value is no longer pending") {
+    REQUIRE(rex::cvar::SetFlagByName("test_restart_flag", "true"));
+    CHECK_FALSE(rex::cvar::GetPendingRestartFlags().empty());
+    REQUIRE(rex::cvar::SetFlagByName("test_restart_flag", "false"));
+    CHECK(rex::cvar::GetPendingRestartFlags().empty());
+  }
 
   SECTION("Changing RequiresRestart flag tracks it") {
     auto pending = rex::cvar::GetPendingRestartFlags();

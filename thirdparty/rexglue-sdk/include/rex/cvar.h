@@ -210,7 +210,11 @@ std::vector<std::string> ListFlags();
 std::vector<std::string> ListFlagsByCategory(std::string_view category);
 std::vector<std::string> ListFlagsByLifecycle(Lifecycle lc);
 const FlagEntry* GetFlagInfo(std::string_view name);
+// Requires-restart cvars whose value is not the one the program started with.
 std::vector<std::string> GetPendingRestartFlags();
+// The values of now are the ones in effect: nothing is pending. Called when
+// start-up ends (the title launches); without that call, the first
+// GetPendingRestartFlags does it.
 void ClearPendingRestartFlags();
 void ResetToDefault(std::string_view name);
 void ResetAllToDefaults();
