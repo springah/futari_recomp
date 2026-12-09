@@ -36,6 +36,8 @@ class WindowSDL final : public Window {
   // Called by SDLWindowedAppContext on the UI thread.
   void HandleWindowEvent(SDL_Event& event);
   void HandleKeyEvent(SDL_Event& event);
+
+  void SetTextInputWanted(bool wanted) override;
   void HandleTextInputEvent(SDL_Event& event);
   void HandleMouseEvent(SDL_Event& event);
   void HandleDropEvent(SDL_Event& event);
@@ -73,6 +75,8 @@ class WindowSDL final : public Window {
 
   SDL_Window* sdl_window_ = nullptr;
   SDL_WindowID sdl_window_id_ = 0;
+  // SetTextInputWanted's last answer; applied when the window opens, too.
+  std::atomic<bool> text_input_wanted_{false};
   std::atomic<bool> paint_pending_{false};
   // Auto-hide cursor bookkeeping (CursorVisibility::kAutoHidden).
   SDL_TimerID cursor_hide_timer_ = 0;

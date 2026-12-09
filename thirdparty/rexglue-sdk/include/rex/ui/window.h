@@ -302,6 +302,14 @@ class Window {
   void CaptureMouse();
   void ReleaseMouse();
 
+  // Whether text (character) input is wanted: the overlay asks for it while one
+  // of its text boxes is active. A platform that has to be told turns its text
+  // input on and off with it; where the platform shows an on-screen keyboard
+  // for text input (Steam on a Steam Deck does), that keyboard then appears
+  // only while there is something to type into, not for the whole run. Safe to
+  // call from any thread.
+  virtual void SetTextInputWanted(bool wanted) { (void)wanted; }
+
   // Desired state stored by the common Window, externally modifiable, read-only
   // in the implementation.
   CursorVisibility GetCursorVisibility() const { return cursor_visibility_; }

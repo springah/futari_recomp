@@ -161,8 +161,13 @@ bool WindowSDL::OpenImpl() {
     // Borderless desktop fullscreen (a NULL display mode is SDL3's default).
     SDL_SetWindowFullscreen(sdl_window_, true);
   }
-  // SDL3 requires explicit opt-in for text input events.
-  SDL_StartTextInput(sdl_window_);
+  // SDL3 requires explicit opt-in for text input events. It is given only
+  // while something wants text (SetTextInputWanted): started for the whole
+  // run, SDL asks Steam to show its on-screen keyboard over the game whenever
+  // it is started from Steam on a Steam Deck.
+  if (text_input_wanted_.load()) {
+    SDL_StartTextInput(sdl_window_);
+  }
   ApplyCursorVisibilityNow();
   SDL_ShowWindow(sdl_window_);
 
@@ -402,6 +407,27 @@ void WindowSDL::HandleDropEvent(SDL_Event& event) {
   WindowDestructionReceiver destruction_receiver(this);
   FileDropEvent e(this, std::filesystem::path(event.drop.data));
   OnFileDrop(e, destruction_receiver);
+}
+
+void WindowSDL::SetTextInputWanted(bool wanted) {
+  if (text_input_wanted_.exchange(wanted) == wanted) {
+    return;
+  }
+  // SDL's text input calls belong on the UI thread; the overlay asks from the
+  // thread that draws it. The window is named by its id, not by pointer, so a
+  // request still queued when the window goes away finds nothing and does
+  // nothing.
+  app_context().CallInUIThread([id = sdl_window_id_, wanted] {
+    SDL_Window* window = id != 0 ? SDL_GetWindowFromID(id) : nullptr;
+    if (window == nullptr) {
+      return;
+    }
+    if (wanted) {
+      SDL_StartTextInput(window);
+    } else {
+      SDL_StopTextInput(window);
+    }
+  });
 }
 
 void WindowSDL::HandleKeyEvent(SDL_Event& event) {

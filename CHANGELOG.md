@@ -6,6 +6,18 @@ download share). Ports can sit on different versions — see [PORTS.md](PORTS.md
 
 ## Unreleased
 
+- **Steam Deck / Linux builds: Steam's on-screen keyboard no longer opens over the game.** Started from Steam on a
+  Steam Deck, the game came up with Steam's keyboard over the lower half of the screen. The SDK's SDL window
+  turned text input on once, when it opened, and left it on; under Steam on a Deck (`SteamDeck=1`) SDL answers
+  that by asking Steam for its keyboard. Text input is now on only while a text box of the overlay is active.
+  The same two SDK changes as in daytona_recomp v1.2.1. Checked on a Steam Deck in Gaming Mode with a Linux build
+  of v1.5.14 (Renut renderer) started through Steam: title screen with no keyboard. This repository ships no
+  Linux build; the Windows and macOS builds were not rebuilt or run with this change (in daytona_recomp the same
+  change was run on both, and typing into a text box works as before).
+- **Linux builds quit when the system asks them to.** SDL turns SIGTERM and SIGINT into a quit event, and the
+  SDK's SDL event loop dropped it, so `kill`, Ctrl+C in a terminal and Steam closing the game were all ignored.
+  The request is now handled as the window's close button. Checked on the same Deck build: the game is gone about
+  0.2 s after the request; before, it had to be killed.
 - **Windows: "Check for updates" can now download and install the release.** When a newer release is found, the
   Settings page offers "Download and install": it downloads the Windows zip and its `.sha256` from the release,
   checks the SHA-256, and replaces the program files next to `futari.exe` (the exe, its DLLs, the scripts and text

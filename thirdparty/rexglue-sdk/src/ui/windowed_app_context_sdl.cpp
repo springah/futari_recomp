@@ -87,6 +87,29 @@ void SDLWindowedAppContext::ProcessEvent(SDL_Event& event) {
     }
     return;
   }
+  if (event.type == SDL_EVENT_QUIT) {
+    // SDL turns SIGINT and SIGTERM into this event: a terminal's Ctrl+C, a
+    // plain `kill`, Steam's "Exit game", a session logging out. It used to be
+    // dropped here, so the app ignored all of them and had to be killed. It is
+    // now the same as the close button of every open window, which is the
+    // app's own way out. (SDL also sends it once the last window is gone; with
+    // no window left there is nothing to do, and the app finishes as before.)
+    const auto open_windows = windows_;  // closing a window unregisters it
+    if (!open_windows.empty()) {
+      REXLOG_WARN(
+          "quit asked for by the system (a signal, or the session ending): closing {} window(s)",
+          open_windows.size());
+    }
+    for (const auto& [id, window] : open_windows) {
+      if (GetWindow(id) == window) {
+        SDL_Event close = {};
+        close.type = SDL_EVENT_WINDOW_CLOSE_REQUESTED;
+        close.window.windowID = id;
+        window->HandleWindowEvent(close);
+      }
+    }
+    return;
+  }
   if (event.type >= SDL_EVENT_WINDOW_FIRST && event.type <= SDL_EVENT_WINDOW_LAST) {
     if (WindowSDL* window = GetWindow(event.window.windowID)) {
       window->HandleWindowEvent(event);

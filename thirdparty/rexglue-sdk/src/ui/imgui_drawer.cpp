@@ -44,6 +44,9 @@ ImGuiDrawer::ImGuiDrawer(rex::ui::Window* window, size_t z_order, FontSetupCallb
 }
 
 ImGuiDrawer::~ImGuiDrawer() {
+  if (window_ != nullptr) {
+    window_->SetTextInputWanted(false);
+  }
   ReleaseGamepadNavigation();
   SetPresenter(nullptr);
   if (!dialogs_.empty()) {
@@ -113,6 +116,19 @@ void ImGuiDrawer::Initialize() {
   ImGui::SetCurrentContext(internal_state_);
 
   auto& io = ImGui::GetIO();
+
+  // ImGui says here when a text box becomes active and when none is any more;
+  // the window turns the platform's text input on and off with it (see
+  // Window::SetTextInputWanted).
+  ImGuiPlatformIO& platform_io = ImGui::GetPlatformIO();
+  platform_io.Platform_ImeUserData = this;
+  platform_io.Platform_SetImeDataFn = [](ImGuiContext*, ImGuiViewport*,
+                                         ImGuiPlatformImeData* data) {
+    auto* drawer = static_cast<ImGuiDrawer*>(ImGui::GetPlatformIO().Platform_ImeUserData);
+    if (drawer != nullptr && drawer->window_ != nullptr) {
+      drawer->window_->SetTextInputWanted(data->WantTextInput);
+    }
+  };
 
   // TODO(gibbed): disable imgui.ini saving for now,
   // imgui assumes paths are char* so we can't throw a good path at it on
@@ -852,6 +868,8 @@ void ImGuiDrawer::DetachIfLastDialogRemoved() {
     presenter_->RemoveUIDrawerFromUIThread(this);
   }
   window_->RemoveInputListener(this);
+  // Nothing is drawn any more, so no text box is waiting for text.
+  window_->SetTextInputWanted(false);
   // Clear all input since no input will be received anymore, and when the
   // drawer becomes active again, it'd have an outdated input state otherwise
   // which will be persistent until new events actualize individual input
