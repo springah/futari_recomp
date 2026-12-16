@@ -4,16 +4,24 @@ Versions are per-repo; each release is a tag with a GitHub Release, and from
 v1.5.3 on the per-OS zips are attached to it (earlier zips went to a private
 download share). Ports can sit on different versions — see [PORTS.md](PORTS.md).
 
-## Unreleased
+## v1.5.15 — 2026-12-17 (Windows, macOS)
 
+On Windows the update check can now fetch and install a release by itself, and on both systems the settings
+overlay counts its "need a restart" changes correctly. Nothing changes in the game itself or in either renderer.
+
+- **The settings overlay (F4) no longer opens with "N change(s) need a restart" when nothing was changed.** Settings
+  read from `futari.ini` and the command line while the program starts were counted as changes. A setting now
+  counts when its value differs from the one the program started with, and stops counting when it is put back.
+  The same SDK change as in daytona_recomp, where it was checked; here it was built and not looked at.
 - **Steam Deck / Linux builds: Steam's on-screen keyboard no longer opens over the game.** Started from Steam on a
   Steam Deck, the game came up with Steam's keyboard over the lower half of the screen. The SDK's SDL window
   turned text input on once, when it opened, and left it on; under Steam on a Deck (`SteamDeck=1`) SDL answers
   that by asking Steam for its keyboard. Text input is now on only while a text box of the overlay is active.
   The same two SDK changes as in daytona_recomp v1.2.1. Checked on a Steam Deck in Gaming Mode with a Linux build
   of v1.5.14 (Renut renderer) started through Steam: title screen with no keyboard. This repository ships no
-  Linux build; the Windows and macOS builds were not rebuilt or run with this change (in daytona_recomp the same
-  change was run on both, and typing into a text box works as before).
+  Linux build. The Windows and macOS builds of this release start with the change in (the release's boot checks);
+  typing into a text box of the overlay was not tried here (in daytona_recomp the same change was run on Windows
+  and macOS, and typing works as before).
 - **Linux builds quit when the system asks them to.** SDL turns SIGTERM and SIGINT into a quit event, and the
   SDK's SDL event loop dropped it, so `kill`, Ctrl+C in a terminal and Steam closing the game were all ignored.
   The request is now handled as the window's close button. Checked on the same Deck build: the game is gone about
@@ -30,7 +38,7 @@ download share). Ports can sit on different versions — see [PORTS.md](PORTS.md
   check and "Open the release page" (`src/launcher/update_check.*`), unchanged.
 - Tested on Windows against a local server only (check, 107 MB download, install with the DLLs loaded, restart,
   clean-up). Not tested: a download from GitHub itself, the buttons with a pad or the keyboard (the mouse was
-  used), an update started from the F2 screen over a running game. The macOS build was not rebuilt.
+  used), an update started from the F2 screen over a running game.
 
 ## v1.5.14 — 2026-11-29 (Windows, macOS)
 
