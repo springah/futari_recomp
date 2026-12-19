@@ -5,6 +5,15 @@
 cmake_minimum_required(VERSION 3.25)
 project(futari VERSION 1.5.15 LANGUAGES CXX)
 
+# The unit tests (tests/*_test.cpp) test pure-std headers only, so they configure and build on a clone without the
+# player's dump. Read before the generated/ check below, which would stop such a clone.
+option(FUTARI_TESTS_ONLY "Configure only the unit tests (no generated/ needed)" OFF)
+if(FUTARI_TESTS_ONLY)
+    enable_testing()
+    add_subdirectory(tests)
+    return()
+endif()
+
 # macOS: the launcher's file picker is Objective-C++ (src/launcher/file_picker_mac.mm) and plume's Apple glue is too
 # (thirdparty/plume/plume_apple.mm). Enabled here, at the root: a language enabled only inside plume's subdirectory
 # leaves the root's .mm without a compile rule (CMAKE_OBJCXX_COMPILE_OBJECT unset at generate time). The same

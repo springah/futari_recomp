@@ -30,7 +30,14 @@ struct PadState {
   bool operator==(const PadState&) const = default;
 };
 
-inline constexpr std::array<std::pair<std::string_view, uint16_t>, 14> kPadButtons = {{
+// A plain aggregate, not std::pair: pair's converting constructor takes the int literals as int and MSVC warns (C4244)
+// on the conversion inside it; aggregate initialisation checks each constant against uint16_t instead.
+struct PadButton {
+  std::string_view name;
+  uint16_t bit;
+};
+
+inline constexpr std::array<PadButton, 14> kPadButtons = {{
     {"a", 0x1000}, {"b", 0x2000}, {"x", 0x4000}, {"y", 0x8000}, {"start", 0x0010}, {"back", 0x0020},
     {"up", 0x0001}, {"down", 0x0002}, {"left", 0x0004}, {"right", 0x0008}, {"lb", 0x0100}, {"rb", 0x0200},
     {"ls", 0x0040}, {"rs", 0x0080},

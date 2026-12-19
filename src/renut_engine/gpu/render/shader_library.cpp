@@ -23,9 +23,7 @@
 #include "renut_engine/gpu/d3d/d3d.h"
 #include "renut_engine/gpu/log.h"
 #include "renut_engine/gpu/banjo_renut_tuning.h"
-#if defined(PLUME_DEKO3D)
-#include "renut_engine/gpu/banjo_renut_deko3d.h"  // banjo-nx (2026-10-17): the deko3d back end's GLSL package
-#endif
+// futari_recomp (2026-12-19): the Switch deko3d glue isn't vendored here, so its include is gone.
 
 REXCVAR_DEFINE_STRING(renut_shader_capture_dir, "shader_capture", "Nuts&Bolts/Graphics",
                       "Where shaders missing from the shader cache are written; the next build "
@@ -44,7 +42,8 @@ namespace renut::gpu {
 
 namespace {
 
-// futari-linux: vulkan_spirv.bin, the layout of the Switch build's deko3d_glsl.bin (banjo_renut_deko3d.cpp) with
+// futari_recomp (2026-12-19): points at futari-nx for the deko3d layout, the Switch glue isn't vendored here.
+// futari-linux: vulkan_spirv.bin, the layout of the Switch build's deko3d_glsl.bin (futari-nx's deko3d back end) with
 // SPIR-V in place of GLSL. The web installer's lib/vulkan.js writes it:
 //   header (32 bytes): "BVKS", version 1, count, 0, table offset, data offset, 0, 0
 //   table: per shader (56 bytes, sorted by hash): u64 hash, u32 offset (from the data), compressed size, size, stage
@@ -373,13 +372,7 @@ const ShaderCacheEntry *FindShaderEntry(uint64_t hash) {
 
 void ShaderBoolSpecMask(const ShaderCacheEntry &entry, uint32_t mask[8]) {
   std::fill(mask, mask + 8, 0u);
-#if defined(PLUME_DEKO3D)
-  // banjo-nx: the GLSL package lists them (the SPIR-V cache need not be unpacked for deko3d).
-  if (IsDeko3D()) {
-    banjo::renut_gpu::deko3d::BoolSpecMask(entry.hash, mask);
-    return;
-  }
-#endif
+  // futari_recomp (2026-12-19): the Switch deko3d glue isn't vendored here, so its GLSL-package branch is gone.
   if (!IsVulkan())
     return;
   // futari-linux: the package lists them (lib/vulkan.js reads the same decorations).
@@ -396,12 +389,7 @@ std::unique_ptr<plume::RenderShader> CreateCachedShader(plume::RenderDevice *dev
                                                         const ShaderCacheEntry &entry) {
   if (!device)
     return nullptr;
-
-#if defined(PLUME_DEKO3D)
-  // banjo-nx (2026-10-17): the deko3d back end's GLSL for uam, from the package in the NRO.
-  if (IsDeko3D())
-    return banjo::renut_gpu::deko3d::CreateGameShader(device, entry.hash);
-#endif
+  // futari_recomp (2026-12-19): the Switch deko3d glue isn't vendored here, so its GLSL-package branch is gone.
 
   if (IsVulkan()) {
     std::vector<uint8_t> spirv;

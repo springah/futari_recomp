@@ -19,7 +19,7 @@
 #endif
 #if defined(PLUME_DEKO3D)
 #include <plume_deko3d.h>  // banjo-nx (2026-10-17): the deko3d back end
-#include "renut_engine/gpu/banjo_renut_deko3d.h"
+// futari_recomp (2026-12-19): the Switch deko3d glue isn't vendored here, so its include is gone.
 #endif
 
 #include "renut_engine/gpu/log.h"
@@ -338,8 +338,7 @@ plume::RenderShaderFormat HostShaderFormat() {
 std::unique_ptr<plume::RenderInterface> CreateRenderInterface([[maybe_unused]] plume::RenderWindow window) {
 #if defined(PLUME_DEKO3D)
   if (IsDeko3D()) {
-    // banjo-nx: the DKSH cache (variants compiled before, on the PC or by this console) before the device exists.
-    banjo::renut_gpu::deko3d::InstallShaderCache();
+    // futari_recomp (2026-12-19): the Switch deko3d glue isn't vendored here, so its DKSH cache install is gone.
     return plume::CreateDeko3DInterface();
   }
 #endif

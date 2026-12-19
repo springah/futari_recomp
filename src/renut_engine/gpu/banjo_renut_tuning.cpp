@@ -8,9 +8,7 @@
 #include "renut_engine/gpu/d3d/d3d.h"
 #include "renut_engine/gpu/backend/queued.h"
 #include "renut_engine/gpu/banjo_renut_record.h"
-#if defined(PLUME_DEKO3D)
-#include "renut_engine/gpu/banjo_renut_deko3d.h"
-#endif
+// futari_recomp (2026-12-19): the Switch deko3d glue isn't vendored here, so its include is gone.
 
 #include <algorithm>
 #include <atomic>
@@ -753,10 +751,7 @@ void StatsGameFrame() {
   }
   ReportNvk();
   record::Report(static_cast<int>(since + 0.5));  // banjo_renut_record_worker (package 28b)
-#if defined(PLUME_DEKO3D)
-  if (::renut::gpu::IsDeko3D())  // banjo-nx (2026-10-17): the deko3d back end
-    REXLOG_INFO("[renut] {}", deko3d::Report());
-#endif
+  // futari_recomp (2026-12-19): the Switch deko3d glue isn't vendored here, so its report line is gone.
   REXLOG_INFO("[renut] draw kinds: {} depth-only ({} of them without alpha test or alpha to coverage, with a pixel "
               "shader; {} drawn without it, banjo_gpu_depth_only), {} writing nothing, {} writing part of a target's "
               "channels",

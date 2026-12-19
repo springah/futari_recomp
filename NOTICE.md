@@ -16,7 +16,7 @@ launcher in `src/launcher/` and the Renut compatibility headers in
 `mac-build/`), the codegen inputs (`*.toml`), the build files, and the
 documentation, **except for the two game-derived files listed below and the
 Renut-derived and vendored third-party files named in the next sections**
-(`src/renut_engine/`, `tools/renut/`, `cmake/futari_renut_gpu.cmake*`,
+(`src/renut_engine/`, `tools/renut/`, `cmake/futari_renut_gpu.cmake`,
 `thirdparty/`), which keep their own licences.
 
 ## Not covered
@@ -70,8 +70,8 @@ two more pieces taken from the same projects and under the same GPL-3.0:
     shader table and early-alpha scripts from futari-linux, futari-nx and
     banjo-nx. Two of them, `early_alpha.py` and `renut_early_alpha.py`, ship in
     the Windows bundle's `renut_tools/`.
-  * `cmake/futari_renut_gpu.cmake`, adapted from futari-linux's file of the same
-    name, which is kept beside it verbatim as `futari_renut_gpu.cmake.upstream`.
+  * `cmake/futari_renut_gpu.cmake`, adapted from futari-linux's
+    `app/cmake/futari_renut_gpu.cmake` (github.com/cerroverb/futari-linux).
 
 **Binaries.** `futari.exe` (or the macOS `futari`) links the renderer, and the
 eight game-mode libraries link its per-module hooks, so a build with

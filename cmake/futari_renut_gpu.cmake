@@ -2,12 +2,13 @@
 # reNut and masterspike52, through banjo-nx's adaptation and cerroverb/futari-linux's port to this game, GPL-3) as
 # Futari's second renderer beside the SDK's xenos plugin, chosen at boot with futari_renderer = "renut"
 # (src/renut_engine/gpu/banjo_renut_select.h). No PM4 ring and no EDRAM model: Futari's Direct3D runs natively through
-# plume (Vulkan and D3D12 on the PC). Derived from futari-linux's app/cmake/futari_renut_gpu.cmake (kept beside this
-# file as futari_renut_gpu.cmake.upstream): there the CMake root is app/ and the game repo is one level up; here the
+# plume (Vulkan and D3D12 on the PC). Derived from futari-linux's app/cmake/futari_renut_gpu.cmake (the original is
+# in the futari-linux repository): there the CMake root is app/ and the game repo is one level up; here the
 # CMake root is the repo root, so every "${CMAKE_SOURCE_DIR}/.." became "${CMAKE_SOURCE_DIR}", and the Switch
 # (deko3d / uam / NVK) blocks are gone, this tree builds for Windows and macOS only. Its hooks name Futari's Direct3D
 # functions (src/renut_engine/futari_d3d_functions.txt; tools/renut/renut_futari_hooks.py writes the sites in
 # default.xex and the eight cores).
+# futari_recomp (2026-12-19): points at futari-linux for the original, the upstream copy is no longer vendored here.
 #
 # An OBJECT library, not a static one: its hooks replace the generated code's weak sub_X definitions, and a static
 # archive's members are only pulled in for undefined symbols, so the hooks would silently not be linked.

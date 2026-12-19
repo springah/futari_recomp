@@ -485,8 +485,7 @@ all present in `src/renut_shim/` (untracked, with `renut_shim_stubs.cpp`). Beyon
    `memory_report.cpp:16`, `present.cpp` (6), `shader_library.cpp` (3), `overlay_drawer.cpp` / `overlay_ui.cpp` (the
    `host_shaders/*.deko3d.h` includes). The unguarded mentions in `pipeline.cpp`, `surfaces.cpp:248,493,576`,
    `textures.cpp:1073`, `format.cpp:48` are run-time `IsDeko3D()` branches (`backend.h:33`, `enum class Backend
-   { D3D12, Vulkan, Deko3D }` `:19`) or cvar help text; `banjo_renut_deko3d.cpp` is compiled only on Switch upstream
-   (`app/cmake/futari_renut_gpu.cmake:117-119`) and is not in our source list. `renut_gpu_backend` still accepts
+   { D3D12, Vulkan, Deko3D }` `:19`) or cvar help text; the Switch deko3d glue (not vendored here) is compiled only on Switch upstream (`app/cmake/futari_renut_gpu.cmake:117-119`) and is not in our source list. `renut_gpu_backend` still accepts
    `"deko3d"` (`backend.cpp:32`; "elsewhere it means vulkan").
 8. **Linux-only**: the Wayland/X11 Vulkan surface and `SDL_APP_ID` block in `native_window.cpp:95-146,150-251` are under
    `#else` of `_WIN32`/`__SWITCH__` and `#if !defined(_WIN32) && !defined(__SWITCH__)`; `PLUME_SDL_VULKAN_ENABLED` blocks
